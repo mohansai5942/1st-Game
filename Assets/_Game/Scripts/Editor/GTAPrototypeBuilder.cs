@@ -20,6 +20,7 @@ public static class GTAPrototypeBuilder
         CreateCars();
         CreateNPCs();
         CreateLighting();
+        CreatePerformanceSystems();
 
         string scenePath = Root + "/Scenes/GTAPrototype.unity";
         EditorSceneManager.SaveScene(scene, scenePath);
@@ -93,6 +94,8 @@ public static class GTAPrototypeBuilder
         ground.transform.position = new Vector3(0f, -0.5f, 0f);
         ground.transform.localScale = new Vector3(120f, 1f, 120f);
         ground.GetComponent<Renderer>().sharedMaterial = MakeMaterial("GroundMat", new Color(0.18f, 0.22f, 0.18f));
+        StaticEditorFlags flags = StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic;
+        GameObjectUtility.SetStaticEditorFlags(ground, flags);
 
         for (int i = -4; i <= 4; i++)
         {
@@ -111,6 +114,7 @@ public static class GTAPrototypeBuilder
                 b.transform.position = new Vector3(x * 30f + Random.Range(-5f, 5f), h / 2f, z * 30f + Random.Range(-5f, 5f));
                 b.transform.localScale = new Vector3(Random.Range(10f, 17f), h, Random.Range(10f, 17f));
                 b.GetComponent<Renderer>().sharedMaterial = MakeMaterial("BuildingMat", new Color(Random.Range(.25f,.45f), Random.Range(.25f,.45f), Random.Range(.28f,.5f)));
+                GameObjectUtility.SetStaticEditorFlags(b, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
             }
         }
 
@@ -124,6 +128,7 @@ public static class GTAPrototypeBuilder
             prop.transform.position = new Vector3(x, Random.Range(.4f, 1.2f), z);
             prop.transform.localScale = new Vector3(Random.Range(.5f, 1.5f), Random.Range(.8f, 2f), Random.Range(.5f, 1.5f));
             prop.GetComponent<Renderer>().sharedMaterial = MakeMaterial("PropMat", new Color(.35f,.3f,.22f));
+            GameObjectUtility.SetStaticEditorFlags(prop, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic);
         }
     }
 
@@ -134,6 +139,7 @@ public static class GTAPrototypeBuilder
         road.transform.position = pos;
         road.transform.localScale = scale;
         road.GetComponent<Renderer>().sharedMaterial = MakeMaterial("RoadMat", new Color(.055f,.06f,.065f));
+        GameObjectUtility.SetStaticEditorFlags(road, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccluderStatic | StaticEditorFlags.OccludeeStatic);
     }
 
     static void CreateCars()
@@ -189,12 +195,21 @@ public static class GTAPrototypeBuilder
         }
     }
 
+    static void CreatePerformanceSystems()
+    {
+        GameObject systems = new GameObject("GameSystems");
+        systems.AddComponent<PerformanceBootstrap>();
+        systems.AddComponent<GameBootstrap>();
+    }
+
     static void CreateLighting()
     {
         GameObject lightObject = new GameObject("Sun");
         Light sun = lightObject.AddComponent<Light>();
         sun.type = LightType.Directional;
-        sun.intensity = 1.1f;
+        sun.intensity = 1.0f;
+        sun.shadows = LightShadows.Soft;
+        sun.shadowCustomResolution = LightShadowResolution.Low;
         lightObject.transform.rotation = Quaternion.Euler(50f, -30f, 0f);
         RenderSettings.ambientIntensity = .65f;
         RenderSettings.ambientLight = new Color(.45f,.48f,.55f);
