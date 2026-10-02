@@ -1,46 +1,79 @@
 @echo off
 setlocal
+title Mohan Game Builder
 
+REM Use the folder containing this BAT as the Unity project.
+set "PROJECT=%~dp0"
 set "UNITY_EXE=D:\Unity Engine\Editors\6000.3.25f1\Editor\Unity.exe"
-set "PROJECT=D:\Unity Engine\Projects\MohanBattleRoyale"
+
+echo.
+echo ==========================================
+echo       MOHAN UNITY GAME BUILDER
+echo ==========================================
+echo.
+echo Project:
+echo %PROJECT%
+echo.
+echo Unity:
+echo %UNITY_EXE%
+echo.
 
 if not exist "%UNITY_EXE%" (
-  echo ERROR: Unity 6.3 executable not found:
+  echo ERROR: Unity 6.3 executable not found.
+  echo Expected:
   echo %UNITY_EXE%
-  pause
-  exit /b 1
-)
-
-if not exist "%PROJECT%\Assets" (
-  echo ERROR: Unity project not found:
-  echo %PROJECT%
-  echo Open/clone this repository into that project path first.
-  pause
-  exit /b 1
-)
-
-echo.
-echo === Mohan Game Builder ===
-echo Unity: %UNITY_EXE%
-echo Project: %PROJECT%
-echo.
-echo Closing any running Unity Editor for this project is recommended.
-echo.
-
-"%UNITY_EXE%" -batchmode -quit -nographics -projectPath "%PROJECT%" -executeMethod GTAPrototypeBuilder.Build -logFile "%PROJECT%\MohanGameBuild.log"
-
-if errorlevel 1 (
   echo.
-  echo BUILD FAILED. Check:
-  echo %PROJECT%\MohanGameBuild.log
   pause
   exit /b 1
 )
 
+if not exist "%PROJECT%Assets\ProjectSettings" (
+  echo ERROR: This BAT is not inside a Unity project.
+  echo.
+  echo The folder containing BuildMohanGame.bat must also contain:
+  echo   Assets
+  echo   Packages
+  echo   ProjectSettings
+  echo.
+  echo Current folder:
+  echo %PROJECT%
+  echo.
+  pause
+  exit /b 1
+)
+
+echo Make sure Unity Editor is CLOSED before continuing.
 echo.
-echo BUILD COMPLETE.
-echo Scene:
-echo %PROJECT%\Assets\_Game\Scenes\GTAPrototype.unity
+pause
+
+echo.
+echo Building GTA-style prototype...
+echo This can take a few minutes. Do not close this window.
+echo.
+
+"%UNITY_EXE%" -batchmode -quit -nographics -projectPath "%PROJECT%" -executeMethod GTAPrototypeBuilder.Build -logFile "%PROJECT%MohanGameBuild.log"
+
+set "EXITCODE=%ERRORLEVEL%"
+
+echo.
+if "%EXITCODE%"=="0" (
+  echo ==========================================
+  echo BUILD COMPLETE
+  echo ==========================================
+  echo.
+  echo Generated scene:
+  echo %PROJECT%Assets\_Game\Scenes\GTAPrototype.unity
+  echo.
+  echo Log:
+  echo %PROJECT%MohanGameBuild.log
+) else (
+  echo ==========================================
+  echo BUILD FAILED - code %EXITCODE%
+  echo ==========================================
+  echo.
+  echo Open this log and send it to ChatGPT:
+  echo %PROJECT%MohanGameBuild.log
+)
 echo.
 pause
 endlocal
