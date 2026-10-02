@@ -27,7 +27,7 @@ if not exist "%UNITY_EXE%" (
   exit /b 1
 )
 
-if not exist "%PROJECT%Assets\ProjectSettings" (
+if not exist "%PROJECT%Assets" (
   echo ERROR: This BAT is not inside a Unity project.
   echo.
   echo The folder containing BuildMohanGame.bat must also contain:
