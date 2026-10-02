@@ -71,8 +71,14 @@ if "%EXITCODE%"=="0" (
   echo BUILD FAILED - code %EXITCODE%
   echo ==========================================
   echo.
-  echo Open this log and send it to ChatGPT:
+  echo Build log saved to:
   echo %PROJECT%MohanGameBuild.log
+  echo.
+  echo -------- LAST 120 LOG LINES --------
+  if exist "%PROJECT%MohanGameBuild.log" powershell -NoProfile -Command "Get-Content -LiteralPath '%PROJECT%MohanGameBuild.log' -Tail 120"
+  echo -------- END LOG --------
+  echo.
+  echo If you see an error above, take a screenshot and send it to ChatGPT.
 )
 echo.
 pause
