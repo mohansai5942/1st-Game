@@ -14,7 +14,6 @@ public class PerformanceBootstrap : MonoBehaviour
         QualitySettings.shadowCascades = 0;
         QualitySettings.pixelLightCount = 1;
         QualitySettings.realtimeReflectionProbes = false;
-        QualitySettings.realtimeGI = false;
         QualitySettings.billboardsFaceCameraPosition = true;
 
         if (Camera.main != null)
