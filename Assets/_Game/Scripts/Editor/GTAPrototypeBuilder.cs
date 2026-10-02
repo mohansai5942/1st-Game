@@ -11,6 +11,8 @@ public static class GTAPrototypeBuilder
     [MenuItem("Mohan Game/Build GTA-Style Prototype")]
     public static void Build()
     {
+        // Stable generation makes Git/QA comparisons predictable.
+        Random.InitState(20261003);
         EnsureFolders();
         Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
@@ -29,9 +31,12 @@ public static class GTAPrototypeBuilder
 
         Selection.activeGameObject = player;
         Debug.Log("Mohan GTA-style prototype created: " + scenePath);
-        EditorUtility.DisplayDialog("Mohan GTA Prototype",
-            "Prototype created. Press Play for third-person walking, sprinting and jumping. Cars have arcade driving controls.",
-            "OK");
+        if (!Application.isBatchMode)
+        {
+            EditorUtility.DisplayDialog("Mohan GTA Prototype",
+                "Prototype created. Open GTAPrototype.unity and press Play. Controls: WASD, Shift, Space, Mouse.",
+                "OK");
+        }
     }
 
     static void EnsureFolders()
